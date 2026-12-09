@@ -1,0 +1,141 @@
+% Shared preamble for portfolio overview figures (copy verbatim into each figure's .tex)
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shapes.misc}
+% Semantic palette (same meaning in every repo)
+\definecolor{ink}{HTML}{1F2937}     % text, arrows
+\definecolor{cgray}{HTML}{6B7280}   % data sources, datasets, files
+\definecolor{cblue}{HTML}{3B6FB6}   % processing / pipeline steps
+\definecolor{cpurple}{HTML}{7B5EA7} % models, LLMs, learned components
+\definecolor{cgreen}{HTML}{2E8B57}  % evaluation, grading, metrics
+\definecolor{corange}{HTML}{C9731F} % serving, deployment, infrastructure
+\definecolor{cred}{HTML}{B03A2E}    % findings / failure annotations (sparingly)
+\tikzset{
+  every node/.style={text=ink},
+  box/.style={draw=#1, fill=#1!8, line width=0.7pt, rounded corners=2.5pt,
+              minimum height=9mm, inner xsep=5pt, inner ysep=3.5pt, align=center, font=\small},
+  box/.default=cblue,
+  data/.style={cylinder, shape border rotate=90, aspect=0.18, draw=cgray, fill=cgray!8,
+               line width=0.7pt, minimum height=11mm, minimum width=19mm, align=center, font=\small},
+  group/.style={draw=cgray!65, dashed, line width=0.6pt, rounded corners=4pt, inner sep=7pt},
+  grouplabel/.style={font=\scriptsize\bfseries, text=cgray!90!black, anchor=south west, inner sep=2pt},
+  panel/.style={font=\small\bfseries, anchor=south west, inner sep=0pt},
+  arr/.style={-{Stealth[length=2.3mm,width=1.7mm]}, line width=0.75pt, draw=ink!80},
+  darr/.style={arr, dashed},
+  note/.style={font=\scriptsize, text=ink!72, align=center, inner sep=1.5pt},
+  finding/.style={font=\scriptsize\itshape, text=cred, align=center, inner sep=1.5pt},
+  num/.style={font=\scriptsize, text=ink!70},
+}
+\newcommand{\code}[1]{\texttt{\small #1}}
+% ---------- figure-specific helpers ----------
+\tikzset{
+  box/.append style={align=flush center},
+  data/.append style={align=flush center, inner xsep=2pt},
+  swatch/.style={draw=#1, fill=#1!8, line width=0.7pt, rounded corners=1.2pt,
+                 minimum width=4.2mm, minimum height=2.8mm, inner sep=0pt},
+}
+% sub-lines: smaller, slightly lighter, with their own line spacing
+\newcommand{\sub}[1]{\par\vspace{1.6pt}{\scriptsize\color{ink!78}#1\par}}
+
+\begin{document}
+\begin{tikzpicture}
+% ---- grid (cm) ----
+% col1 0-2.3 | col2 2.65-5.5 | gate 5.85 | col3 6.2-8.9 | col4 9.25-13.35 | col5 13.7-16.7
+\def\xA{1.15}\def\xB{4.075}\def\xG{5.85}\def\xC{7.55}\def\xD{11.3}\def\xE{15.2}
+% panel (b): problems 6.2-9.1, corrections 9.45-13.15 (centred on col 4)
+\def\xP{7.65}\def\xF{11.3}
+
+% =========================== (a) ===========================
+\node[panel] at (0,2.05) {(a)\enspace Pre-registered audit, 2016--2025%
+  \textmd{\color{ink!65}\enspace main run, on EIA-930 as published}};
+
+\node[data, text width=21.5mm, minimum width=23mm, minimum height=19mm] (eia) at (\xA,0)
+  {EIA-930\sub{22 six-month files\\6,135,530 BA-hours\\72 BAs}};
+
+\node[box=cblue, text width=24.9mm, minimum height=20.5mm] (rules) at (\xB,0)
+  {Data-quality rules\sub{R1, R2, R3a,\\R4, R5, R3b\\[3pt]\textit{no rule uses}\\\textit{forecast error}}};
+
+\node[box=cgreen, text width=23.4mm, minimum height=20.5mm] (err) at (\xC,0)
+  {Forecast error\sub{MAPE, WAPE, bias\\skill vs.\ naive forecast\\(demand 24 h earlier)}};
+
+\node[box=cgreen, text width=38.5mm, inner xsep=3.5pt, minimum height=20.5mm] (qs) at (\xD,0)
+  {Questions\sub{\begin{tabular}{@{}l@{\ }l@{}}
+   Q1 & accuracy in 2025\\
+   Q2 & trend: Theil--Sen, Mann--Kendall\\
+   Q3 & when forecasts miss\\
+   Q4 & demand growth vs.\ error\\
+   Q5 & who loses to naive $\rightarrow$ (b)\end{tabular}}};
+
+\node[box=cgreen, text width=26.4mm, minimum height=20.5mm] (rob) at (\xE,0)
+  {Robustness\sub{5 pre-registered\\variants, each\\a full re-run}};
+
+\draw[arr] (eia) -- (rules);
+\draw[arr] (rules) -- (err);
+\draw[arr] (err) -- (qs);
+\draw[arr] (qs) -- (rob);
+
+% pre-registration gate
+\draw[ink, line width=1.2pt] (\xG,1.17) -- (\xG,-1.1);
+\node[note, anchor=south] at (\xG,1.17)
+  {{\color{ink}\textbf{Pre-registration:}} plan committed before any\\forecast error was computed ({\ttfamily edd06df}, 2026-10-28)};
+
+\node[note, anchor=north] at ([yshift=-1pt]rules.south) {5,038,714 usable hours};
+\node[note, anchor=north] at ([yshift=-1pt]err.south) {4,582,331 hours scored};
+\node[note, anchor=north] at ([yshift=-1pt]qs.south) {53 BAs in 2025; 50-BA panel for trends};
+\node[finding, anchor=north] at ([yshift=-1pt]rob.south) {As published: national trend\\+0.061 pp/yr, p = 0.049};
+
+% =========================== (b) ===========================
+\def\yB{-3.75}\def\yC{-4.85}\def\yD{-5.95}
+\node[panel] at (0,-2.42) {(b)\enspace Operator check and corrections%
+  \textmd{\color{ink!65}\enspace Q5 step 2; corrections added after the pre-registered results}};
+
+\node[data, text width=21.5mm, minimum width=23mm, minimum height=10.5mm] (eia2) at (\xA,{\yC+0.72})
+  {EIA-930\sub{CISO, SWPP}};
+\node[data, text width=21.5mm, minimum width=23mm, minimum height=10.5mm] (ops) at (\xA,{\yC-0.72})
+  {Operator data\sub{CAISO, SPP}};
+
+\node[box=cblue, text width=24.9mm, minimum height=31.2mm] (align) at (\xB,\yC)
+  {Line up EIA-930\\with operator data\sub{whole-hour shifts,\\day by day}};
+
+\node[box=cgray, text width=26.1mm, inner xsep=4pt] (p1) at (\xP,\yB) {CISO demand\sub{runs 1 h late}};
+\node[box=cgray, text width=26.1mm, inner xsep=4pt] (p2) at (\xP,\yC) {CISO demand\sub{counts battery charging}};
+\node[box=cgray, text width=26.1mm, inner xsep=4pt] (p3) at (\xP,\yD) {SWPP forecast\sub{1.11--1.14\,$\times$ SPP's own}};
+
+\node[box=cblue, text width=33.9mm] (f1) at (\xF,\yB) {Moved back 1 h\sub{36,533 hours}};
+\node[box=cblue, text width=33.9mm] (f2) at (\xF,\yC) {Charging taken out\sub{from July 2018}};
+\node[box=cblue, text width=33.9mm] (f3) at (\xF,\yD) {Replaced by SPP's own\sub{5,737 hours from 2025-05-07}};
+
+\node[box=cgreen, text width=26.4mm, minimum height=31.2mm] (rob2) at (\xE,\yC)
+  {Robustness\sub{3 variants added\\after the results:\\[3pt]Verified corrections\\CISO without charging\\All corrections}};
+
+\draw[arr] (eia2.east) -- (eia2.east -| align.west);
+\draw[arr] (ops.east) -- (ops.east -| align.west);
+\foreach \p/\f in {p1/f1,p2/f2,p3/f3}{
+  \draw[arr] (align.east |- \p.west) -- (\p.west);
+  \draw[arr] (\p) -- (\f);
+  \draw[arr] (\f.east) -- (\f.east -| rob2.west);
+}
+\begin{scope}[on background layer]
+  \node[group, inner sep=8.5pt, fit=(p1)(f3)] (grp) {};
+\end{scope}
+\node[grouplabel] at (grp.north west) {Three problems in EIA-930 and their corrections};
+
+\node[finding, anchor=north] at ([yshift=-1pt]grp.south) {CISO 2025 MAPE: 8.28\% $\rightarrow$ 2.35\% with all corrections};
+\node[finding, anchor=north] at ([yshift=-1pt]rob2.south) {All corrections: national trend\\+0.009 pp/yr, p = 0.721};
+
+% =========================== legend ===========================
+\def\yL{-7.55}
+\tikzset{leg/.style={note, anchor=west, text height=1.55ex, text depth=0.35ex, inner xsep=2pt}}
+\node[swatch=cgray, anchor=west] (s1) at (0,\yL) {};
+\node[leg, right=0.5mm of s1] (l1) {data};
+\node[swatch=cblue, right=3.5mm of l1] (s2) {};
+\node[leg, right=0.5mm of s2] (l2) {processing};
+\node[swatch=cgreen, right=3.5mm of l2] (s3) {};
+\node[leg, right=0.5mm of s3] (l3) {evaluation};
+\node[box=corange, font=\scriptsize, minimum height=5mm, inner ysep=1.5pt, anchor=east] at (16.7,\yL)
+  {Reproducible: 11 \texttt{grid\_audit} steps $\cdot$ 138 tests $\cdot$ SHA-256 of every downloaded file};
+
+\end{tikzpicture}
+\end{document}

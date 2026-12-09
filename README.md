@@ -15,6 +15,15 @@ inherits these problems.
 in every year 2016–2025, as published in EIA-930 and with all three corrections. Values:
 [national_by_year.csv](results/figures/national_by_year.csv).*
 
+![Overview of the audit: (a) EIA-930 files, data-quality rules, the pre-registered plan, forecast error against a naive forecast, questions Q1–Q5 and robustness variants; (b) EIA-930 lined up with CAISO and SPP data, three problems in EIA-930, their corrections and three variants added after the results](results/figures/overview.png)
+*Figure 1. (a) The pre-registered main run: data-quality rules that never use forecast error, a
+plan committed before any forecast error was computed, then each balancing authority's (BA's)
+day-ahead forecast scored against a naive forecast (demand 24 hours earlier), tested for a trend
+and re-run in five robustness variants. (b) Lining EIA-930 up with the operators' own data for
+the California ISO (CISO) and Southwest Power Pool (SWPP) found three problems; with all three
+corrected, in variants added after the results, the national trend is flat: 0.009 pp/yr against
+0.061 as published.*
+
 ## Key findings
 
 *BA*: balancing authority, the operator that balances supply and demand in its area. *MAPE*:
