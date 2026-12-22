@@ -2,14 +2,15 @@
 
 ## Environment
 - Python 3.11, managed with [uv](https://docs.astral.sh/uv/). `uv sync` installs everything.
-- Tests use pytest; lint and formatting use ruff. The exact commands are in AGENTS.md.
+- Tests use pytest (`uv run pytest -q`); lint and formatting use ruff
+  (`uv run ruff check --fix . && uv run ruff format .`).
 
 ## Data
 - Source: EIA-930, EIA's Hourly Electric Grid Monitor. We use the six-month BALANCE files
   from https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/.
 - Every download is cached under `data/raw/` with its original file name. Code checks the
   cache first and never fetches a file that is already there. To refresh a file on purpose,
-  delete it by hand and say so in PLAN.md "Progress".
+  delete it by hand.
 - EIA revises files in place, so each file's URL, size, download time and SHA-256 are recorded
   in `results/schema_check.md`, which `python -m grid_audit.build_history` writes. The hash
   identifies the snapshot the results came from.
